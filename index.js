@@ -4,31 +4,35 @@ import router from './routers/users_routers.js';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 
-
 const app = express();
 
-app.use(cors(
-  {
-    origin: "http://localhost:5173",
-    credentials: true
-  }
-))
+app.set('trust proxy', 1);
 
-app.use(express.json({}));
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.FRONTEND_URL, 
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
+app.use(express.json());
 app.use(cookieParser());
-app.use('/api',router);
+app.use('/api', router);
 
-
-app.post("/api/test", (req, res) => {
-  console.log(req.body);
-
+app.post('/api/test', (req, res) => {
   res.status(200).json({
     success: true,
-    message: "POST request successful",
-    data: req.body
+    message: 'POST request successful',
+    data: req.body,
   });
 });
 
-app.listen(3000, '0.0.0.0',() => {
-    console.log('server running in http://localhost:3000')
-})
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
+});

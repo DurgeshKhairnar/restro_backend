@@ -5,8 +5,10 @@ import bycrpt from 'bcrypt';
 
 
 const options = {
-    httpOnly:true,
-    secure:false
+     httpOnly: true,
+  secure: true,      
+  sameSite: 'none',
+  maxAge: 24 * 60 * 60 * 1000,
 }
 
 const checkVerifyToken = async(req,res) => {
