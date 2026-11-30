@@ -36,7 +36,7 @@ const addCategory = async(req,res) => {
 
 const getAllCategory = async(req,res) => {
     try{
-        
+        console.log(req.user._id);
         const getAllCategores = await Category.find({userId:req.user._id});
         return res.status(200).json({data:getAllCategores});
 

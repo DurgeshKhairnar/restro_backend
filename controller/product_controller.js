@@ -53,6 +53,7 @@ export const addProduct = async(req,res) =>{
 
 export const getProduct = async(req,res) => {
     try{
+            console.log('call');
 
             const product = await Product.find({userId:req.user._id}).populate('categoryId' , 'categoryName').select('-__v');
 
@@ -66,7 +67,7 @@ export const getProduct = async(req,res) => {
 
             return res.status(200).json({
                 success:true,
-                message:'get all categorys',
+                message:'get all products',
                 data:response,
             })
         

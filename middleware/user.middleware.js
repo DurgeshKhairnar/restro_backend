@@ -10,19 +10,19 @@ const verifyJWT = async(req,res,next) => {
         console.log('middleware is called')
 
       const token = req.headers.authorization?.split(' ')[1] || req.cookies?.accessToken;
-    
+          
         if(!token || token === undefined){
             return res.status(401).json({success:false,message:'Unauthorized'});
         }
 
         const verifyUser = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET);
-
+        console.log(verifyUser);
         const user = await User.findById(verifyUser.id);
 
         if(!user){
             return res.status(401).json({message:'Invalid token user not found'})
         }
-
+        console.log(user);
         req.user = user;
 
        return next();

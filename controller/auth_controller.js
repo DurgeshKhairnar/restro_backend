@@ -103,7 +103,7 @@ const loginUser = async(req,res) => {
 const resetPassword = async (req, res) => {
   try {
     const { userName, password, confirmPassword } = req.body;
-
+ 
     if (!userName?.trim() || !password?.trim() || !confirmPassword?.trim()) {
       return res.status(400).json({ message: 'All fields are required' });
     }
