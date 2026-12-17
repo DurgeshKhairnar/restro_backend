@@ -7,6 +7,10 @@ const categorySchema = new mongoose.Schema({
         ref:"User",
         required:true
     },
+    categoryImage : {
+         required:true,
+         type:String
+    },
     categoryName:{
         required:true,
         unique:true,

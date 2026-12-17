@@ -45,7 +45,7 @@ export const getOrders = async(req,res) => {
 
 export const checkInOrder = async(req,res) => {
     try{
-
+        console.log(req.body)
         const { id } = req.params;
         const { status } = req.body;
 
@@ -88,6 +88,7 @@ export const updateOrders = async(req,res) => {
     try{
 
         const { id } = req.params;
+
         console.log(id);
         const updateOrder = await Orders.findByIdAndUpdate(id,
             {

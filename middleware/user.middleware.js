@@ -16,13 +16,13 @@ const verifyJWT = async(req,res,next) => {
         }
 
         const verifyUser = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET);
-        console.log(verifyUser);
+    
         const user = await User.findById(verifyUser.id);
 
         if(!user){
             return res.status(401).json({message:'Invalid token user not found'})
         }
-        console.log(user);
+
         req.user = user;
 
        return next();

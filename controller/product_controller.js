@@ -1,55 +1,110 @@
 import Product from '../db/productSchema.js';
 import Category from '../db/categorySchema.js';
+import uploadCloudinery from '../utility/cloudnery.js';
+import mongoose from 'mongoose';
 
 
-export const addProduct = async(req,res) =>{
-    try{
 
-        console.log(req.body)
-        const { productImage , productName , categoryName , price } = req.body;
+export const addProduct = async (req, res) => {
+    try {
+        console.log('BODY:', req.body);
+console.log('FILES:', req.files);
+        // 1. Get data from request body
+        const { productName, categoryName, price } = req.body;
 
-        if([productImage , productName , categoryName , price].some(items => items?.trim() === '')){
-            return res.status(400).json({message:'all fields are required'})
+        // 2. Validate fields
+        if (
+            !productName?.trim() ||
+            !categoryName?.trim() ||
+            price === undefined ||
+            price === null ||
+            price === ''
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'All fields are required'
+            });
         }
 
-        const category = await Category.findOne({categoryName:categoryName?.trim()});
+        // 3. Validate price
+        const productPrice = Number(price);
 
-        console.log(`category ${category}`)
-        if(!category){
-            return res.status(404).json({message:'category not found'});
+        if (!Number.isFinite(productPrice) || productPrice < 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter a valid price'
+            });
         }
 
-       const product = await Product.create({
-            userId:req.user._id,
-            productImage,
-            productName,
-            categoryId:category._id,
-            price
-        })
+        // 4. Find category
+        const category = await Category.findOne({
+            categoryName: categoryName.trim()
+        });
 
-        console.log(`product ${product}`)
-        return res.status(201)
-        .json({
-            success:true,
-            message:'Add product successfully',
-            data:{
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: 'Category not found'
+            });
+        }
+
+        // 5. Get product image
+        const productImage = req.files?.productImage?.[0]?.path;
+        
+        if (!productImage) {
+            return res.status(400).json({
+                success: false,
+                message: 'Product image is required'
+            });
+        }
+
+        // 6. Upload image to Cloudinary
+        const cloudinaryImage = await uploadCloudinery(productImage);
+
+        if (!cloudinaryImage?.url) {
+            return res.status(500).json({
+                success: false,
+                message: 'Image upload failed'
+            });
+        }
+
+        // 7. Create product
+        const product = await Product.create({
+            userId: req.user._id,
+            productImage: cloudinaryImage.url,
+            productName: productName.trim(),
+            categoryId: category._id,
+            price: productPrice
+        });
+
+        // 8. Send success response
+        return res.status(201).json({
+            success: true,
+            message: 'Product added successfully',
+            data: {
                 ...product.toObject(),
                 categoryName: category.categoryName
             }
-        })
+        });
 
-     }catch (e){
-        console.log(`add product ${e.message}`)
-        if(e.code === 11000){
-            return res.status(409)
-            .json({
-                success:false,
-                message:'Product already exists'
-            })
+    } catch (e) {
+
+        console.error('addProduct error:', e);
+
+        // Handle duplicate product
+        if (e.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: 'Product already exists'
+            });
         }
-         return res.status(404).json({message:`${e.message}`})
+
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        });
     }
-} 
+};
 
 export const getProduct = async(req,res) => {
     try{
@@ -75,45 +130,90 @@ export const getProduct = async(req,res) => {
           return res.status(404).json({message:`${e.message}`})
     }
 }
+export const updateProduct = async (req, res) => {
+    try {
 
-export const updateProduct = async(req,res) =>{
-    try{
+        const { productName, categoryName, price } = req.body;
+        const { id } = req.params;
 
-        const { id }  = req.params;
+        // 1. Find existing product
+        const existingProduct = await Product.findById(id);
 
-        if(!id){
-            return res.status(404).json({success:false,message:"id not found"});
+        if (!existingProduct) {
+            return res.status(404).json({
+                success: false,
+                message: 'Product not found'
+            });
         }
 
-        const updateProduct = await Product.findByIdAndUpdate(
-            id,{
-                $set : req.body,
-            },{
-                returnDocument: "after",
-                runValidators:true
+        // 2. Find category
+        const category = await Category.findOne({
+            categoryName: categoryName?.trim()
+        });
+
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: 'Category not found'
+            });
+        }
+
+        // 3. Keep existing image
+        let imageUrl = existingProduct.productImage;
+
+        // 4. Check if new image uploaded
+        const newImage = req.files?.productImage?.[0]?.path;
+
+        if (newImage) {
+            const cloudinaryImage = await uploadCloudinery(newImage);
+
+            if (!cloudinaryImage?.url) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Image upload failed'
+                });
             }
+
+            imageUrl = cloudinaryImage.url;
+        }
+
+        // 5. Update product
+        const updatedProduct = await Product.findByIdAndUpdate(
+            id,
+            {
+                productName: productName?.trim(),
+                categoryId: category._id,
+                price: Number(price),
+                productImage: imageUrl
+            },
+            { new: true, runValidators: true }
         );
 
-        if(!updateProduct){
-            return res.status(404).json({
-                success:false,
-                message:'Product Not found',
-            })
-        }
+        return res.status(200).json({
+            success: true,
+            message: 'Product updated successfully',
+            data: {
+                ...updatedProduct.toObject(),
+                categoryName: category.categoryName
+            }
+        });
 
-        return res.status(201).json({success:true,data:updateProduct,message:'Product Update Successfully'})
+    } catch (error) {
+        console.error('updateProduct error:', error);
 
-    }catch (e){
-        console.log(`error in updateProduct ${e.message}`)
-        return res.status(500).json({message:'Internal Server Error'})
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        });
     }
-}
-
+};
 
 export const deleteProduct = async(req,res) => {
     try{
 
         const { id } = req.params;
+
+        console.log(id);
 
         if(!id){
             return res.status(404).json({success:false,message:'Id not found'})
@@ -121,7 +221,7 @@ export const deleteProduct = async(req,res) => {
 
         const deleteProduct = await Product.findByIdAndDelete(id);
 
-        return res.status(200)
+        return res.status(204)
         .json({
             success:true,
             message:'Product delete successfully',

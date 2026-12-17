@@ -9,7 +9,12 @@ const { addCategory , getAllCategory , updateCategory , deleteCategory} = catego
 import { createTable, getTables } from '../controller/table_controller.js';
 import { createBooking , getAllBooking} from '../controller/tableBooking_controller.js';
 import { createOrders, getOrders , checkInOrder , updateOrders} from '../controller/ordersController.js';
+
+import { upload } from '../middleware/fileUpload.middleware.js';
 const router = Router();
+
+const image = upload.fields([{name:'productImage',maxCount:1}]);
+const categoryImage = upload.fields([{name:'categoryImage',maxCount:1}]);
 
 router.route('/registerUser').post(registerUser);
 router.route('/loginUser').post(loginUser);
@@ -19,14 +24,14 @@ router.route('/resetPassword').post(verifyJWT,resetPassword);
 router.route('/refreshToken').post(getRefreshAccessToken);
 
 
-router.route('/addcategory').post(verifyJWT,addCategory);
+router.route('/addcategory').post(verifyJWT,categoryImage,addCategory);
 router.route('/getAllcategory').get(verifyJWT,getAllCategory);
-router.route('/updateCategory/:id').put(verifyJWT,updateCategory)
+router.route('/updateCategory/:id').put(verifyJWT,categoryImage,updateCategory)
 router.route('/deleteCategory/:id').delete(verifyJWT,deleteCategory);
 
-router.route('/addProducts').post(verifyJWT,addProduct);
+router.route('/addProducts').post(verifyJWT,image,addProduct);
 router.route('/getAllProducts').get(verifyJWT,getProduct);
-router.route('/updateProduct/:id').put(verifyJWT,updateProduct);
+router.route('/updateProduct/:id').put(verifyJWT,image,updateProduct);
 router.route('/deleteProduct/:id').delete(verifyJWT,deleteProduct);
 
 router.route('/createTable').post(verifyJWT,createTable);
