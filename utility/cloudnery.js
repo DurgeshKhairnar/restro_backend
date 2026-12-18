@@ -1,10 +1,12 @@
 import { v2 as cloudinary} from 'cloudinary';
 import fs from 'fs';
+import dotenv from 'dotenv';
+dotenv.config();
 
 cloudinary.config({
-  cloud_name: 'dy0i5ndo3',
-  api_key:'486158976726245',
-  api_secret:'JOmhYpg21KOj8ynyQRGNN64uGA8'
+  cloud_name: process.env.CLOUD_NAME,
+  api_key:process.env.API_KEY,
+  api_secret:process.env.API_SECRET
 });
 
 const uploadCloudinery = async(localfilePath) => {

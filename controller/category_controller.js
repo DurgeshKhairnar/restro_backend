@@ -4,9 +4,6 @@ import mongoose from 'mongoose';
 
 const addCategory = async(req,res) => {
     try{
-        console.log('is called')
-        console.log(req.body.categoryName)
-
         const { categoryName } = req.body;
 
 
