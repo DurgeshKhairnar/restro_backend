@@ -17,8 +17,8 @@ const tableSchema = new mongoose.Schema({
       },
       status:{
         type:String,
-        enum:['AVAILABLE','BOOKED'],
-        default:'AVAILABLE'
+        enum:['free', 'occupied', 'reserved'],
+        default:'free'
       }
 },{
     timestamps:true
