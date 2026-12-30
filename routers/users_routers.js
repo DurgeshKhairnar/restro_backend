@@ -4,6 +4,8 @@ import verifyJWT from '../middleware/user.middleware.js';
 const { registerUser , loginUser , checkVerifyToken , logout , resetPassword, getRefreshAccessToken } = userController;
 import { addProduct ,getProduct , updateProduct , deleteProduct } from '../controller/product_controller.js';
 
+import { addProfileInfo } from '../controller/profile_controller.js';
+
 import categoryController from '../controller/category_controller.js';
 const { addCategory , getAllCategory , updateCategory , deleteCategory} = categoryController;
 import { createTable, getTables } from '../controller/table_controller.js';
@@ -44,5 +46,9 @@ router.route('/createOrder').post(verifyJWT,createOrders);
 router.route('/getOrders').get(verifyJWT,getOrders);
 router.route('/check-InOrders/:id').patch(verifyJWT,checkInOrder);
 router.route('/updateOrder/:id').put(verifyJWT,updateOrders)
+
+router.route('/addProfileInfo').post(verifyJWT,addProfileInfo);
+
+
 
 export default router;

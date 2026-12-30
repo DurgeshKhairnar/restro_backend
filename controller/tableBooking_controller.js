@@ -4,17 +4,16 @@ import Table from '../db/tableSchema.js';
 export const createBooking = async(req,res) => {
     try{
 
-        const { customerName,mobileNumber,date,tableNo,
+        const { customerName,mobileNumber,date,tableId,
             startingTime, endingTime, guest , status
          } = req.body;
 
-         if([customerName,mobileNumber,date,tableNo,
+         if([customerName,mobileNumber,date,tableId,
             startingTime, endingTime, guest , status].some((info) => info?.trim() === '')){
                 return res.status(401).json({success:false,message:'All fields are required'})
             }
 
-            const tableId = await Table.findOne({tableNo:tableNo})
-            console.log(tableId);
+         
 
         console.log(req.body);
         
@@ -23,7 +22,7 @@ export const createBooking = async(req,res) => {
             customerName,
             mobileNumber,
             date,
-            tableId:tableId._id,
+            tableId:tableId,
             startingTime,
             endingTime,
             guest,
